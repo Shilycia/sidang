@@ -1,0 +1,45 @@
+<%
+const resolvedBase = typeof baseUrl !== 'undefined' ? baseUrl : '';
+const currentPage = typeof activePage !== 'undefined' ? activePage : 'beranda';
+const resolvedTitle = typeof pageTitle !== 'undefined' ? pageTitle : 'SIDANG';
+const resolvedDesc = typeof pageDescription !== 'undefined'
+  ? pageDescription
+  : 'Sistem SIDANG Politeknik Negeri Jakarta untuk pengelolaan bimbingan, seminar proposal, dan sidang skripsi.';
+%>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#004684">
+  <meta name="description" content="<%= resolvedDesc %>">
+  <title><%= resolvedTitle %> — SIDANG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="<%= resolvedBase %>/assets/css/landing.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="utility-bar">
+      <div class="header-inner utility-inner">
+        <span>Politeknik Negeri Jakarta</span>
+        <span>Jurusan Teknik Informatika dan Komputer</span>
+      </div>
+    </div>
+    <nav class="navigation header-inner" aria-label="Navigasi utama">
+      <a class="brand" href="<%= resolvedBase %>/" aria-label="SIDANG, beranda">
+        <img class="brand-logo" src="<%= resolvedBase %>/assets/img/logoTIK.png" alt="">
+        <span class="brand-copy">
+          <strong>SIDANG</strong>
+          <span>Sistem Penilaian Sempro dan Skripsi</span>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-link<%= currentPage === 'beranda' ? ' active' : '' %>" href="<%= resolvedBase %>/"<%= currentPage === 'beranda' ? ' aria-current="page"' : '' %>>Beranda</a>
+        <a class="nav-link<%= currentPage === 'tentang' ? ' active' : '' %>" href="<%= resolvedBase %>/tentang"<%= currentPage === 'tentang' ? ' aria-current="page"' : '' %>>Tentang</a>
+        <a class="nav-link<%= currentPage === 'fitur' ? ' active' : '' %>" href="<%= resolvedBase %>/fitur"<%= currentPage === 'fitur' ? ' aria-current="page"' : '' %>>Fitur</a>
+        <a class="button button-primary button-small" href="<%= resolvedBase %>/auth">Masuk <span aria-hidden="true">→</span></a>
+      </div>
+    </nav>
+  </header>

@@ -1,0 +1,67 @@
+<% const resolvedBase = typeof baseUrl !== 'undefined' ? baseUrl : ''; %>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="<%= resolvedBase %>/">
+        <img src="<%= resolvedBase %>/assets/img/logoPNJ.png" alt="">
+        <span>Politeknik Negeri Jakarta</span>
+      </a>
+      <nav class="footer-nav" aria-label="Navigasi bawah">
+        <a href="<%= resolvedBase %>/">Beranda</a>
+        <a href="<%= resolvedBase %>/tentang">Tentang</a>
+        <a href="<%= resolvedBase %>/fitur">Fitur</a>
+        <a href="<%= resolvedBase %>/auth">Masuk</a>
+      </nav>
+      <span>SIDANG · Sistem Penilaian Sempro dan Skripsi</span>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const revealTargets = document.querySelectorAll([
+        '.page-banner-inner',
+        '.about-heading', '.about-copy',
+        '.value-section .section-heading', '.value-card',
+        '.consideration-heading', '.consideration-copy',
+        '.closing-inner > *',
+        '.about-detail > *',
+        '.purpose-section .section-heading', '.purpose-card',
+        '.about-callout > *',
+        '.feature-details .section-heading', '.feature-detail-card',
+        '.feature-roles-inner > *'
+      ].join(','));
+
+      const revealContent = () => {
+        if (reducedMotion) return;
+        const directions = ['from-left', 'from-right', 'from-bottom'];
+        revealTargets.forEach((element, index) => {
+          element.classList.add('reveal-item', directions[index % directions.length]);
+          element.style.setProperty('--reveal-delay', `${(index % 4) * 70}ms`);
+        });
+
+        const show = (element) => element.classList.add('is-revealed');
+        if (!('IntersectionObserver' in window)) {
+          revealTargets.forEach(show);
+          return;
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            show(entry.target);
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.08 });
+
+        revealTargets.forEach((element) => observer.observe(element));
+      };
+
+      if (reducedMotion) {
+        revealTargets.forEach((element) => element.classList.add('is-revealed'));
+        return;
+      }
+
+      revealContent();
+    })();
+  </script>
+</body>
+</html>

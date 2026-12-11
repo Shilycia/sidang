@@ -1,0 +1,264 @@
+<%
+const pSlug = 'dosen/dasbor-penguji';
+const itemLabel = 'mahasiswa';
+let pageItems = [];
+if (totalPages <= 7) {
+  for (let p = 1; p <= totalPages; p++) pageItems.push(p);
+} else {
+  const firstVis = Math.max(2, currentPage - 1);
+  const lastVis = Math.min(totalPages - 1, currentPage + 1);
+  pageItems.push(1);
+  if (firstVis > 2) pageItems.push(null);
+  for (let p = firstVis; p <= lastVis; p++) pageItems.push(p);
+  if (lastVis < totalPages - 1) pageItems.push(null);
+  pageItems.push(totalPages);
+}
+const pageUrl = (p) => `${baseUrl}/${pSlug}?page=${p}`;
+const jadwalUrl = `${baseUrl}/dosen/jadwal-penguji`;
+const statusBadgeClasses = {
+  warning: 'badge-terjadwal',
+  primary: 'badge-berlangsung',
+  success: 'badge-selesai',
+  info: 'badge-berjalan',
+  danger: 'badge-nonaktif',
+};
+%>
+
+<%- include('../../layout/header') %>
+
+<div class="d-flex flex-column gap-4">
+    <div id="content" class="main-content">
+        <% if (dashboardNotice) { %>
+            <div class="alert alert-info mb-3" role="status"><%= dashboardNotice %></div>
+        <% } %>
+
+        <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+            <div class="d-flex flex-column gap-1">
+                <h3 class="mb-0 fw-bold">Dasbor Penguji</h3>
+                <p class="small m-0" style="color: var(--color-text-desc);">
+                    Ringkasan mahasiswa yang Anda uji dan jadwal sidang Anda.
+                </p>
+            </div>
+            <span class="badge px-3 py-2 fw-medium rounded-pill"
+                  style="background-color: var(--color-secondary); color: var(--primary); font-size: 0.8125rem;">
+                <%= academicPeriodLabel %>
+            </span>
+        </div>
+
+        <section class="row g-3" aria-label="Ringkasan agenda penguji">
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm p-4 h-100 bg-white">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-bold text-uppercase mb-1" style="font-size: 0.75rem; letter-spacing: 0.04em; color: var(--primary);">
+                                TOTAL MAHASISWA DIUJI
+                            </div>
+                            <div class="fw-bold my-1" style="font-size: 2.25rem; line-height: 1.1; color: var(--color-text);">
+                                <%= Number(stats.total_mahasiswa || 0) %>
+                            </div>
+                            <div class="small mt-1" style="font-size: 0.8rem; color: var(--color-text-desc);">
+                                <%= Number(stats.total_sempro || 0) %> Sempro, <%= Number(stats.total_skripsi || 0) %> Skripsi
+                            </div>
+                        </div>
+                        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 44px; height: 44px; background-color: var(--color-secondary); color: var(--primary);">
+                            <i class="bi bi-mortarboard fs-5"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm p-4 h-100 bg-white">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-bold text-uppercase mb-1" style="font-size: 0.75rem; letter-spacing: 0.04em; color: var(--primary);">
+                                PERLU PENILAIAN / REVISI
+                            </div>
+                            <div class="fw-bold my-1" style="font-size: 2.25rem; line-height: 1.1; color: var(--color-text);">
+                                <%= Number(stats.perlu_penilaian || 0) %>
+                            </div>
+                            <div class="small mt-1" style="font-size: 0.8rem; color: var(--color-text-desc);">
+                                <%= Number(stats.perlu_penilaian || 0) %> mahasiswa menunggu penilaian atau ACC
+                            </div>
+                        </div>
+                        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 44px; height: 44px; background-color: var(--color-secondary); color: var(--primary);">
+                            <i class="bi bi-clipboard-check fs-5"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <div class="card border-0 shadow-sm p-4 h-100 bg-white">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-bold text-uppercase mb-1" style="font-size: 0.75rem; letter-spacing: 0.04em; color: var(--primary);">
+                                JADWAL SIDANG MINGGU INI
+                            </div>
+                            <div class="fw-bold my-1" style="font-size: 2.25rem; line-height: 1.1; color: var(--color-text);">
+                                <%= Number(stats.agenda_minggu_ini || 0) %> Sesi
+                            </div>
+                            <div class="small mt-1" style="font-size: 0.8rem; color: var(--color-text-desc);">
+                                <%= Number(stats.seminar_proposal || 0) %> Sesi Sempro, <%= Number(stats.sidang_skripsi || 0) %> Sesi Skripsi
+                            </div>
+                        </div>
+                        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 44px; height: 44px; background-color: var(--color-secondary); color: var(--primary);">
+                            <i class="bi bi-calendar-event fs-5"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm p-4 bg-white" aria-label="Progres penilaian dan revisi">
+            <h5 class="fw-bold mb-1" style="color: var(--color-text); font-size: 1.05rem;">
+                Progres Kelulusan Mahasiswa
+            </h5>
+            <div class="row g-3 mt-2">
+                <% (progres || []).forEach(function (item) { %>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="border rounded-3 p-3 h-100 bg-white" style="border-color: var(--color-border) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-semibold" style="font-size: 0.8125rem; color: var(--color-text);">
+                                    <%= item.title %>
+                                </span>
+                                <span class="fw-bold" style="color: var(--primary); font-size: 0.8125rem;">
+                                    <%= Number(item.percentage || 0) %>%
+                                </span>
+                            </div>
+                            <div class="progress" style="height: 6px; background-color: var(--color-border); border-radius: 999px;">
+                                <div class="progress-bar"
+                                     role="progressbar"
+                                     style="width: <%= Number(item.percentage || 0) %>%; background-color: var(--color-tertiary); border-radius: 999px;"
+                                     aria-valuenow="<%= Number(item.percentage || 0) %>"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                            <div class="mt-2" style="font-size: 0.725rem; line-height: 1.35; color: var(--color-text-desc);">
+                                <%= item.description %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                <h5 class="fw-bold mb-0 text-uppercase" style="color: var(--primary); font-size: 0.95rem; letter-spacing: 0.03em;">
+                    JADWAL &amp; PENILAIAN SIDANG MAHASISWA
+                </h5>
+                <% if (!dashboardNotice) { %>
+                    <a href="<%= jadwalUrl %>" class="text-decoration-none fw-semibold small d-inline-flex align-items-center gap-1" style="color: var(--primary);">
+                        Lihat Detail <i class="bi bi-chevron-right" style="font-size: 0.75rem;"></i>
+                    </a>
+                <% } %>
+            </div>
+
+            <div class="border rounded overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table tbl-sidang table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="py-2">Nama &amp; NIM</th>
+                                <th class="py-2">Prodi &amp; Kelas</th>
+                                <th class="py-2">Tipe &amp; Jadwal Sidang</th>
+                                <th class="py-2">Status</th>
+                                <th class="py-2 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (!jadwalList || jadwalList.length === 0) { %>
+                                <tr>
+                                    <td colspan="5" class="py-4 text-center" style="color: var(--color-text-desc);">
+                                        Belum ada sidang yang ditugaskan kepada Anda.
+                                    </td>
+                                </tr>
+                            <% } else { %>
+                                <% jadwalList.forEach(function (item) { %>
+                                    <% const statusBadgeClass = statusBadgeClasses[item.status_key] || statusBadgeClasses.info; %>
+                                    <tr>
+                                        <td class="py-2 fw-semibold">
+                                            <div class="cell-ellipsis" title="<%= item.nama %>"><%= item.nama %></div>
+                                            <div class="cell-sub cell-ellipsis">NIM: <%= item.nim %></div>
+                                        </td>
+                                        <td class="py-2">
+                                            <div class="cell-ellipsis"><%= item.prodi_kelas %></div>
+                                            <div class="cell-sub cell-ellipsis"><%= item.program_studi %></div>
+                                        </td>
+                                        <td class="py-2">
+                                            <div class="fw-semibold" style="color: var(--color-text);">
+                                                <%= item.short_type %> &mdash; <%= item.tanggal_short %>
+                                            </div>
+                                            <div class="cell-sub cell-ellipsis">
+                                                <%= item.lokasi %>, <%= item.jam_range %>
+                                            </div>
+                                        </td>
+                                        <td class="py-2">
+                                            <span class="badge rounded-pill fw-semibold <%= statusBadgeClass %>">
+                                                <%= item.status_label %>
+                                            </span>
+                                        </td>
+                                        <td class="py-2 text-center">
+                                            <a href="<%= baseUrl %>/<%= item.aksi_path %>"
+                                               class="btn btn-sidang btn-sm px-3">
+                                                <%= item.aksi_label %> <i class="bi bi-chevron-right ms-1" aria-hidden="true"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 px-3 py-2" style="background: var(--bg-input);">
+                    <small style="color: var(--color-text-desc);">
+                        Menampilkan <strong style="color: var(--color-text);"><%= from %> - <%= to %></strong>
+                        dari <strong style="color: var(--color-text);"><%= totalMahasiswa %></strong> <%= itemLabel %>
+                    </small>
+                    <nav aria-label="Pagination">
+                        <ul class="pagination pagination-sm mb-0 gap-1">
+                            <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+                                <a class="page-link rounded" style="color: var(--color-text);"
+                                   href="<%= pageUrl(Math.max(1, currentPage - 1)) %>">Sebelumnya</a>
+                            </li>
+                            <% pageItems.forEach(function (i) { %>
+                                <% if (i === null) { %>
+                                    <li class="page-item disabled" aria-hidden="true">
+                                        <span class="page-link rounded">&hellip;</span>
+                                    </li>
+                                <% } else { %>
+                                    <li class="page-item">
+                                        <% if (i === currentPage) { %>
+                                            <span class="page-link rounded text-white"
+                                                  aria-current="page"
+                                                  style="background: var(--primary); border-color: var(--primary);">
+                                                <%= i %>
+                                            </span>
+                                        <% } else { %>
+                                            <a class="page-link rounded" style="color: var(--color-text);"
+                                               href="<%= pageUrl(i) %>">
+                                                <%= i %>
+                                            </a>
+                                        <% } %>
+                                    </li>
+                                <% } %>
+                            <% }) %>
+                            <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+                                <a class="page-link rounded" style="color: var(--color-text);"
+                                   href="<%= pageUrl(Math.min(totalPages, currentPage + 1)) %>">Selanjutnya</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<%- include('../../layout/footer') %>
